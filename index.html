@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noimageindex">
 <title>Merry Christmas (Santa Is Not Okay)</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="world">
@@ -53,6 +53,7 @@
       <button id="btnDeer">🦌 Release the reindeer</button>
       <button id="btnMusic" aria-pressed="false">🎵 Music: off</button>
       <button id="btnMute" aria-pressed="true">🔊 Sounds: on</button>
+      <button id="btnFam">🔒 Family version</button>
       <button id="btnNo">🚨 DO NOT PRESS</button>
     </div>
     <p id="score" aria-live="polite">Tap anywhere to throw a snowball. Santas bonked: <b id="n">0</b></p>
@@ -67,6 +68,13 @@
 <canvas id="snow" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
 <button id="calm" title="Stop or start the animations">❄ Calm mode</button>
-<script src="script.js"></script>
+<dialog id="fam" aria-labelledby="famT"><form method="dialog" id="famF">
+  <h2 id="famT">Family only!</h2>
+  <p>Santa checks the list. Type the family password.</p>
+  <input id="famP" type="text" aria-label="Family password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+  <p id="famM" role="status"></p>
+  <div><button type="button" id="famX">Never mind</button><button id="famGo">Let me in</button></div>
+</form></dialog>
+<script src="script.js?v=3"></script>
 </body>
 </html>

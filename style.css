@@ -128,3 +128,14 @@ svg.santa,svg.deer{display:block;width:100%;height:auto;overflow:visible}
 #toast{position:fixed;left:50%;top:16px;z-index:55;transform:translate(-50%,calc(-100% - 40px));max-width:92vw;padding:12px 22px;border-radius:14px;background:#fff4d8;color:#8d1512;font-weight:900;text-align:center;box-shadow:0 8px 20px #0008;transition:transform .4s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
 #toast.on{transform:translate(-50%,0)}
 body.calm *,body.calm *::before{animation-play-state:paused!important}
+
+#fam{border:6px solid #d8241f;border-radius:22px;padding:22px;width:min(400px,calc(100vw - 32px));box-sizing:border-box;color:#0f2b52;background:#fffaf0;text-align:center;font:inherit}
+#fam::backdrop{background:#07152fcc}
+#fam h2{margin:0 0 6px;color:#b81a16}
+#fam p{margin:6px 0;font-weight:700}
+#famM{min-height:1.4em}
+#famP{width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:17px;border:2px solid #a9bfd8;border-radius:12px;text-align:center;color:#0f2b52;background:#fff}
+#fam form div{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#fam button{border:0;border-radius:99px;padding:12px 20px;font:inherit;font-weight:800;color:#0f2b52;background:#dfe9f5}
+#fam #famGo{color:#fff;background:#d8241f}
+#fam button:disabled{opacity:.6}
