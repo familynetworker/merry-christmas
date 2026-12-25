@@ -66,7 +66,17 @@ function boom(text, x, y) { const b = add(text, { left: x + 'px', top: y + 'px' 
 /* ---------- noises (all homemade) ---------- */
 let AC; const ac = () => { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; };
 function tone(f0, f1, dur, type = 'sine', vol = .15, at = 0) { try { const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur); } catch (e) { } }
-const sfx = { bonk: () => { tone(520, 130, .16, 'square', .09); tone(900, 1500, .2, 'sine', .08, .06); }, splat: () => tone(260, 50, .16, 'triangle', .2), whistle: () => tone(500, 1900, .9, 'sine', .08), cannon: () => tone(150, 28, .6, 'sawtooth', .28), squeak: () => { for (let i = 0; i < 5; i++) tone(1300 + i * 40, 900, .16, 'sine', .05, .9 + i * .3); }, burp: () => tone(120, 55, .5, 'sawtooth', .16) };
+const SOUNDS = ['boom', 'bonk', 'trombone', 'scratch', 'airhorn', 'splat', 'squeak', 'crunch', 'burp', 'scream', 'dundun', 'cannon', 'boing', 'snow', 'goat', 'choir'];
+const raw = {}, buf = {}; let muted = false, master;
+SOUNDS.forEach(n => raw[n] = fetch(`sounds/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+/* Browsers only allow sound after a tap, so everything is unlocked on the first one. */
+async function unlock() { const c = ac(); if (master) return; master = c.createGain(); const l = c.createDynamicsCompressor(); master.connect(l).connect(c.destination); for (const n of SOUNDS) raw[n].then(b => b && c.decodeAudioData(b).then(d => buf[n] = d).catch(() => { })); }
+addEventListener('pointerdown', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
+function snd(n, vol = 1, wob = .06, at = 0) {
+  if (muted || calm || !master || !buf[n]) return; const c = ac(), o = c.createBufferSource(), g = c.createGain();
+  o.buffer = buf[n]; o.playbackRate.value = 1 + rnd(-wob, wob); g.gain.value = vol * ($('#vid').paused ? 1 : .45); o.connect(g).connect(master); o.start(c.currentTime + at);
+}
+$('#btnMute').onclick = e => { muted = !muted; if (master) master.gain.value = muted ? 0 : 1; e.target.textContent = muted ? '🔇 Sounds: off' : '🔊 Sounds: on'; e.target.setAttribute('aria-pressed', !muted); };
 const N = { C: 523, D: 587, E: 659, F: 698, G: 784, g: 392 };
 const TUNE = 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'.split(' ');
 let music = false, mi = 0, mt;
@@ -103,7 +113,7 @@ let score = 0;
 const OW = ['OW! That was my GOOD ear!', 'You’re on THE LIST.', 'Ho ho NO!', 'I know where you live.', 'Coal. Just coal for you.', 'My union will hear of this!', 'Mrs. Claus was right.', 'That’s a paddlin’.'];
 const RANK = { 5: 'Rank up: Slightly Naughty', 10: 'Rank up: Professionally Naughty', 20: 'Rank up: Banned From The North Pole', 35: 'Rank up: You ARE The Grinch’s Life Coach' };
 function bonk(p) {
-  if (!p.classList.contains('up') || p.dataset.hit) return; p.dataset.hit = 1; sfx.bonk(); score++; $('#n').textContent = score;
+  if (!p.classList.contains('up') || p.dataset.hit) return; p.dataset.hit = 1; snd('bonk', 1, .18); if (score % 5 === 4) snd('airhorn', .8, .03, .25); score++; $('#n').textContent = score;
   const b = p.getBoundingClientRect(); bubble(pick(OW), b.left, b.top - 30); pulse(p, 'bonked', 700); if (RANK[score]) toast(RANK[score]);
   setTimeout(() => { p.classList.remove('up'); delete p.dataset.hit; }, 720);
 }
@@ -121,9 +131,9 @@ addEventListener('pointerdown', e => {
   const x = e.clientX, y = e.clientY, ball = add('', { left: 0, top: 0, width: '26px', height: '26px', margin: '-13px', borderRadius: '50%', background: '#fff', boxShadow: 'inset -5px -5px 8px #a9c6e4' });
   const sx = innerWidth / 2 + rnd(-90, 90), sy = innerHeight + 30;
   fly(ball, [{ transform: `translate(${sx}px,${sy}px) scale(2.6)` }, { transform: `translate(${(sx + x) / 2}px,${Math.min(y, sy) - 60}px) scale(1.8)`, offset: .55 }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 330, easing: 'ease-out' }).finished.then(() => {
-    sfx.splat(); const s = add('', { left: x + 'px', top: y + 'px' }, 'splat');
+    snd('snow', .9, .15); const s = add('', { left: x + 'px', top: y + 'px' }, 'splat');
     fly(s, [{ transform: 'scale(.2)' }, { transform: 'scale(1.1)', offset: .06 }, { transform: 'scale(1)', opacity: 1, offset: .5 }, { transform: 'translateY(130px) scale(.75,1.4)', opacity: 0 }], { duration: 2300 });
-    const f = $('#frame').getBoundingClientRect(); if (x > f.left && x < f.right && y > f.top && y < f.bottom) whack();
+    const f = $('#frame').getBoundingClientRect(); if (x > f.left && x < f.right && y > f.top && y < f.bottom) { whack(); snd('boing', .7, .15); }
   }).catch(() => { });
 });
 
@@ -135,6 +145,7 @@ function cross(html, w, dur, bottom, rtl, say) {
   if (say) setTimeout(() => { const r = el.getBoundingClientRect(); if (el.isConnected) bubble(say, r.left, r.top - 34, 1500); }, dur * .45);
 }
 async function chase() {
+  if (Math.random() < .5) snd('goat', .35, .2, 1.2);
   const rtl = Math.random() < .5, d = innerWidth < 700 ? 4200 : 6000;
   cross(santa('run'), 110, d, 4, rtl, pick(['IT’S MY COOKIE!', 'HE’S GOT A TASTE FOR RED!', 'NOT THE FACE!', 'I FED YOU YESTERDAY!']));
   await sleep(850); cross(deer('gallop'), 190, d, 2, rtl);
@@ -143,7 +154,7 @@ async function chase() {
 function sleigh() {
   const el = add(`<div style="width:150px">${deer('gallop')}</div>${sled}<div style="width:84px;margin:0 0 -96px -34px;transform:rotate(38deg)">${santa('flail')}</div>`, { left: 0, top: rnd(20, 90) + 'px' }, 'sleigh');
   fly(el, [{ transform: `translate(${innerWidth + 60}px,60px) rotate(5deg)` }, { transform: `translate(${innerWidth * .5}px,-10px) rotate(-4deg)` }, { transform: 'translate(-560px,50px) rotate(6deg)' }], { duration: 7500 });
-  setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); bubble(pick(['WHO IS DRIVING?!', 'I LEFT THE OVEN ON!', 'SLOW DOWN, KEVIN!']), r.left + 250, r.bottom + 60); }, 3300);
+  setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); bubble(pick(['WHO IS DRIVING?!', 'I LEFT THE OVEN ON!', 'SLOW DOWN, KEVIN!']), r.left + 250, r.bottom + 60); snd('scream', .35, .2); }, 3300);
 }
 let eating = false;
 async function eatLetter() {
@@ -153,19 +164,19 @@ async function eatLetter() {
   const w = Math.max(130, r.height * 2.2), y = r.top + r.height / 2 - w * .31, el = add(deer(), { left: 0, top: y + 'px', width: w + 'px' });
   const at = `translateX(${r.right - w * .12}px)`, off = `translateX(${innerWidth + 40}px)`;
   try { await el.animate([{ transform: off }, { transform: at }], { duration: 1300, easing: 'ease-out', fill: 'forwards' }).finished; } catch (e) { }
-  l.classList.add('eaten'); tone(300, 90, .12, 'square', .07); bubble('*CRONCH*', r.left, r.bottom + 6, 1100); await sleep(1300);
-  sfx.burp(); bubble('buuurp', r.left, r.bottom + 6, 1000); fly(el, [{ transform: at }, { transform: off }], { duration: 1500, easing: 'ease-in' });
+  l.classList.add('eaten'); snd('crunch', .8); bubble('*CRONCH*', r.left, r.bottom + 6, 1100); await sleep(1300);
+  snd('burp', .9, .15); bubble('buuurp', r.left, r.bottom + 6, 1000); fly(el, [{ transform: at }, { transform: off }], { duration: 1500, easing: 'ease-in' });
   await sleep(1500); l.classList.remove('eaten'); pulse(l, 'back', 700); eating = false;
 }
 /* Santa, meet screen. */
 let firing = false;
 async function cannon() {
-  if (firing) return; firing = true; sfx.whistle(); toast('3… 2… Santa did not consent to this…', 1500);
+  if (firing) return; firing = true; snd('dundun'); toast('3… 2… Santa did not consent to this…', 2300);
   const s = Math.min(150, innerWidth * .3), el = add(santa('flail'), { left: 0, top: 0, width: s + 'px' }), cx0 = innerWidth / 2 - s / 2;
-  await sleep(900); sfx.cannon(); shake(); puff(60, innerHeight - 40, 8);
+  await sleep(1900); snd('cannon'); snd('scream', 1, .1, .2); shake(); puff(60, innerHeight - 40, 8);
   const flat = `translate(${cx0}px,${innerHeight * .3}px)`;
   const a = el.animate([{ transform: `translate(-40px,${innerHeight}px) rotate(0) scale(.5)` }, { transform: `translate(${innerWidth * .72}px,40px) rotate(560deg) scale(.4)`, offset: .55 }, { transform: `${flat} rotate(1080deg) scale(3)` }], { duration: 1700, easing: 'cubic-bezier(.3,.4,.7,1)', fill: 'forwards' });
-  try { await a.finished; } catch (e) { } sfx.splat(); sfx.squeak(); shake(); boom('SPLAT!', innerWidth / 2, innerHeight * .2);
+  try { await a.finished; } catch (e) { } snd('splat'); snd('boom'); snd('squeak', .9, .05, .7); shake(); boom('SPLAT!', innerWidth / 2, innerHeight * .2);
   el.firstChild.classList.remove('flail');
   fly(el, [{ transform: `${flat} scale(3.5,2.5)` }, { transform: `${flat} scale(3.2,2.7)`, offset: .25 }, { transform: `translate(${cx0}px,${innerHeight * .62}px) scale(3.1,2.9) rotate(4deg)`, offset: .7 }, { transform: `translate(${cx0}px,${innerHeight + s * 3}px) scale(3) rotate(14deg)` }], { duration: 2900 });
   await sleep(1300); bubble('…I can see your browser history.', innerWidth / 2 - 110, innerHeight * .16, 1900); await sleep(1700); firing = false;
@@ -181,7 +192,7 @@ function coffee(x, y) {
 }
 const vid = $('#vid'), mid = (fx, fy) => { const b = vid.getBoundingClientRect(); return [b.left + b.width * fx, b.top + b.height * fy]; };
 const CUES = [
-  [2.35, () => { const [x, y] = mid(.5, .55); shake(); whack(); puff(x, y); boom('AAACHOO!', innerWidth / 2, Math.max(110, y - 60)); }],
+  [2.35, () => { const [x, y] = mid(.5, .55); shake(); whack(); puff(x, y); snd('boom', 1.8, 0); boom('AAACHOO!', innerWidth / 2, Math.max(110, y - 60)); }],
   [2.85, () => coffee(...mid(.33, .6))],
   [8.3, () => toast('Health inspector note: that is not a dipping sauce.')],
   [10.9, () => { $('#heist').animate([{ transform: 'translateX(120%)', opacity: 1 }, { transform: 'translateX(30%)', opacity: 1, offset: .2 }, { transform: 'translateX(34%) rotate(3deg)', opacity: 1, offset: .8 }, { transform: 'translateX(130%)', opacity: 1 }], { duration: 2600 }); const [x, y] = mid(.9, .2); bubble('mine now', x, y, 1900); }],
@@ -189,29 +200,29 @@ const CUES = [
 ];
 let next = 0;
 vid.addEventListener('timeupdate', () => { while (next < CUES.length && vid.currentTime >= CUES[next][0]) { const c = CUES[next++]; if (!calm) c[1](); } });
-vid.addEventListener('ended', () => { $('#again').hidden = false; $('#btnPause').hidden = true; if (!calm) rain(14); });
+vid.addEventListener('ended', () => { $('#again').hidden = false; $('#btnPause').hidden = true; snd('trombone'); if (!calm) rain(14); });
 vid.addEventListener('error', () => toast('The video slipped on the ice. Try reloading.'));
 function play() { next = 0; vid.currentTime = 0; $('#again').hidden = true; $('#btnPause').hidden = false; $('#btnPause').textContent = '⏸ Pause video'; vid.play().catch(() => toast('Tap the picture again to play.')); }
-$('#wrap').onclick = () => { $('#wrap').classList.add('open'); sfx.bonk(); setTimeout(() => $('#wrap').hidden = true, 900); play(); };
+$('#wrap').onclick = () => { $('#wrap').classList.add('open'); setTimeout(() => $('#wrap').hidden = true, 900); play(); };
 $('#replay').onclick = play;
 $('#btnPause').onclick = e => { if (vid.paused) { vid.play(); e.target.textContent = '⏸ Pause video'; } else { vid.pause(); e.target.textContent = '▶ Resume video'; } };
 
 /* ---------- the button you were told not to press ---------- */
 function rain(n) { for (let i = 0; i < n; i++) setTimeout(() => { const w = rnd(50, 120), x = rnd(0, innerWidth - w), e = add(santa('flail'), { left: x + 'px', top: 0, width: w + 'px' }); fly(e, [{ transform: 'translateY(-260px)' }, { transform: `translateY(${innerHeight - w * 1.2}px) rotate(${rnd(-300, 300)}deg)`, offset: .6, easing: 'ease-out' }, { transform: `translateY(${innerHeight - w * 3}px) rotate(${rnd(-300, 300)}deg)`, offset: .78, easing: 'ease-in' }, { transform: `translateY(${innerHeight + 260}px)` }], { duration: rnd(1900, 3000), easing: 'ease-in' }); }, i * 110); }
 const CHAOS = [
-  ['🚨 I SAID DON’T', () => { $('#world').classList.add('flip'); toast('Congratulations. You broke gravity.'); setTimeout(() => $('#world').classList.remove('flip'), 3200); }],
-  ['🚨 SERIOUSLY, STOP', () => { toast('It’s raining men. Specifically, one man. Repeatedly.'); rain(30); }],
-  ['🚨 LAST WARNING', () => { toast('Someone left the North Pole door open!'); blizzard = 1; setTimeout(() => blizzard = 0, 7000); }],
-  ['🚨 WHO RAISED YOU?', () => { toast('SANTA DISCO!'); $('#world').classList.add('disco'); for (let i = 0; i < 6; i++) { const e = add(santa('dance'), { left: 4 + i * 16 + '%', bottom: '6px', width: 'min(13vw,130px)' }); setTimeout(() => e.remove(), 7000); } setTimeout(() => $('#world').classList.remove('disco'), 7000); }],
-  ['🔧 Fix the frame', () => { $('#hang').classList.add('broken'); shake(); tone(700, 80, .5, 'square', .1); toast('Great. Now it’s crooked. Are you happy?'); }],
-  ['🚨 DO NOT PRESS', () => { $('#hang').classList.remove('broken'); toast('Fixed. Let us never speak of this again.'); }]
+  ['🚨 I SAID DON’T', () => { $('#world').classList.add('flip'); snd('scratch'); snd('boom', 1, 0, .5); toast('Congratulations. You broke gravity.'); setTimeout(() => $('#world').classList.remove('flip'), 3200); }],
+  ['🚨 SERIOUSLY, STOP', () => { toast('It’s raining men. Specifically, one man. Repeatedly.'); for (let i = 0; i < 4; i++) snd('scream', .7, .3, i * .6); rain(30); }],
+  ['🚨 LAST WARNING', () => { toast('Someone left the North Pole door open!'); snd('dundun'); blizzard = 1; setTimeout(() => blizzard = 0, 7000); }],
+  ['🚨 WHO RAISED YOU?', () => { toast('SANTA DISCO!'); snd('airhorn'); snd('airhorn', .9, .02, 2.6); $('#world').classList.add('disco'); for (let i = 0; i < 6; i++) { const e = add(santa('dance'), { left: 4 + i * 16 + '%', bottom: '6px', width: 'min(13vw,130px)' }); setTimeout(() => e.remove(), 7000); } setTimeout(() => $('#world').classList.remove('disco'), 7000); }],
+  ['🔧 Fix the frame', () => { $('#hang').classList.add('broken'); shake(); snd('boing'); snd('trombone', 1, .02, .6); toast('Great. Now it’s crooked. Are you happy?'); }],
+  ['🚨 DO NOT PRESS', () => { $('#hang').classList.remove('broken'); toast('Fixed. Let us never speak of this again.'); snd('choir', 1, 0); }]
 ];
 let ch = 0; $('#btnNo').onclick = e => { if (calm) return toast('Calm mode is on. Santa is napping.'); const c = CHAOS[ch++ % CHAOS.length]; e.target.textContent = c[0]; c[1](); };
 $('#btnCannon').onclick = () => calm ? toast('Calm mode is on. Santa is napping.') : cannon();
-$('#btnDeer').onclick = () => { if (calm) return toast('Calm mode is on. The reindeer are napping.'); chase(); eatLetter(); };
+$('#btnDeer').onclick = () => { if (calm) return toast('Calm mode is on. The reindeer are napping.'); snd('goat'); chase(); eatLetter(); };
 
 /* ---------- calm mode + the show schedule ---------- */
-function setCalm(v) { calm = v; document.body.classList.toggle('calm', v); $('#calm').textContent = v ? '🎅 Unleash chaos' : '❄ Calm mode'; if (v) { cx.clearRect(0, 0, W, H); air.innerHTML = ''; runners.clear(); } }
+function setCalm(v) { calm = v; document.body.classList.toggle('calm', v); $('#calm').textContent = v ? '🎅 Unleash chaos' : '❄ Calm mode'; if (v) { if (AC) AC.suspend(); cx.clearRect(0, 0, W, H); air.innerHTML = ''; runners.clear(); } }
 $('#calm').onclick = () => setCalm(!calm); setCalm(calm);
 const TAGS = ['No Santas were harmed. One was mildly inconvenienced.', 'Sponsored by coffee. So much coffee.', 'Now with 40% more reindeer.', 'The marshmallow did its own stunts.', 'Rated E for Elf-inflicted injuries.', 'The cookie is survived by three crumbs.'];
 let tg = 0; setInterval(() => { if (!calm) $('#tagline').textContent = TAGS[++tg % TAGS.length]; }, 5200);
