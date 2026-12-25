@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<title>Merry Christmas (Santa Is Not Okay)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="world">
+  <div id="sky" aria-hidden="true"><div id="stars"></div><div id="moon"></div></div>
+  <svg id="hills" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#23456e" d="M0 210Q220 60 470 190T960 150T1600 200V420H0Z"/>
+    <g id="pines"></g>
+    <path fill="#8fb4d8" d="M0 300Q300 180 640 290T1220 260T1600 300V420H0Z"/>
+    <path fill="#eaf4ff" d="M0 350Q400 280 800 345T1600 335V420H0Z"/>
+  </svg>
+
+  <header>
+    <h1 id="title" aria-label="Merry Christmas"></h1>
+    <p id="tagline">No Santas were harmed. One was mildly inconvenienced.</p>
+  </header>
+
+  <main id="stage">
+    <div id="hang">
+      <svg id="rope" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M30 70L200 8L370 70" fill="none" stroke="#c99b56" stroke-width="5"/></svg>
+      <div id="nail" aria-hidden="true"></div>
+      <button class="peek top" data-side="top" aria-label="Bonk the Santa"></button>
+      <button class="peek left" data-side="left" aria-label="Bonk the Santa"></button>
+      <button class="peek right" data-side="right" aria-label="Bonk the Santa"></button>
+      <div id="frame">
+        <div id="gold">
+          <video id="vid" src="merry-christmas.mp4" playsinline preload="metadata"></video>
+          <button id="wrap" aria-label="Open the present and play the video">
+            <span class="ribbon v"></span><span class="ribbon h"></span>
+            <span class="bow"><i></i><i></i><b></b></span>
+            <span class="tag"><strong>TO:</strong> You<br><strong>FROM:</strong> Santa<br><em>(send help)</em></span>
+            <span class="cta">TAP TO UNWRAP 🔊</span>
+          </button>
+          <div id="again" hidden><p>Santa has filed a complaint.</p><button id="replay">Make him do it again</button></div>
+        </div>
+        <div id="bulbs" aria-hidden="true"></div>
+        <svg id="cap" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 45Q40 5 110 22T260 14T420 24T560 10T720 22T880 10T1000 42V52Q985 86 968 54Q940 48 925 56Q912 90 896 56Q820 46 770 54Q752 80 738 54Q640 44 590 54Q575 88 556 54Q450 46 390 54Q372 76 356 54Q250 46 205 54Q190 90 170 56Q120 46 80 54Q62 82 46 54Q20 50 0 52Z"/></svg>
+        <div id="plaque">“SANTA’S LAST NERVE” · coffee on sweater, 2026</div>
+      </div>
+      <div id="heist" aria-hidden="true"></div>
+    </div>
+    <div id="controls">
+      <button id="btnPause" hidden>⏸ Pause video</button>
+      <button id="btnCannon">💣 Fire Santa</button>
+      <button id="btnDeer">🦌 Release the reindeer</button>
+      <button id="btnMusic" aria-pressed="false">🎵 Music: off</button>
+      <button id="btnNo">🚨 DO NOT PRESS</button>
+    </div>
+    <p id="score" aria-live="polite">Tap anywhere to throw a snowball. Santas bonked: <b id="n">0</b></p>
+  </main>
+
+  <div id="ground" aria-hidden="true">
+    <div id="dancer"></div>
+    <div id="house"><div id="stuck"></div><div id="chimney"></div><div id="sign">HELP<br>(again)</div></div>
+  </div>
+</div>
+<div id="air" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="toast" role="status"></div>
+<button id="calm" title="Stop or start the animations">❄ Calm mode</button>
+<script src="script.js"></script>
+</body>
+</html>
