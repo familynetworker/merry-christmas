@@ -127,7 +127,7 @@ document.querySelectorAll('.peek').forEach(p => p.addEventListener('click', () =
   }
 })();
 addEventListener('pointerdown', e => {
-  if (e.target.closest('#fam,#controls,#wrap,#again,#calm,.peek')) return;
+  if (e.target.closest('#controls,#wrap,#again,#calm,.peek')) return;
   const x = e.clientX, y = e.clientY, ball = add('', { left: 0, top: 0, width: '26px', height: '26px', margin: '-13px', borderRadius: '50%', background: '#fff', boxShadow: 'inset -5px -5px 8px #a9c6e4' });
   const sx = innerWidth / 2 + rnd(-90, 90), sy = innerHeight + 30;
   fly(ball, [{ transform: `translate(${sx}px,${sy}px) scale(2.6)` }, { transform: `translate(${(sx + x) / 2}px,${Math.min(y, sy) - 60}px) scale(1.8)`, offset: .55 }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 330, easing: 'ease-out' }).finished.then(() => {
@@ -227,32 +227,3 @@ $('#calm').onclick = () => setCalm(!calm); setCalm(calm);
 const TAGS = ['No Santas were harmed. One was mildly inconvenienced.', 'Sponsored by coffee. So much coffee.', 'Now with 40% more reindeer.', 'The marshmallow did its own stunts.', 'Rated E for Elf-inflicted injuries.', 'The cookie is survived by three crumbs.'];
 let tg = 0; setInterval(() => { if (!calm) $('#tagline').textContent = TAGS[++tg % TAGS.length]; }, 5200);
 (async function show() { const acts = [chase, sleigh, eatLetter]; let i = 0; await sleep(2500); for (; ;) { if (!calm && !document.hidden) acts[i++ % 3](); await sleep(rnd(8500, 12000)); } })();
-
-/* The family version is encrypted; without the password family.bin is just noise. */
-const cleanPw = p => p.trim().toLowerCase().split(/[^a-z]+/).filter(Boolean).join('-');
-let famOpen = false, famBusy = false;
-async function unlockFamily(p) {
-  const r = await fetch('family.bin'); if (!r.ok) throw new Error('download');
-  const d = new Uint8Array(await r.arrayBuffer());
-  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(cleanPw(p)), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: d.slice(0, 16), iterations: 1000000 }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  const v = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(16, 28) }, key, d.slice(28));
-  vid.pause(); vid.src = URL.createObjectURL(new Blob([v], { type: 'video/mp4' })); vid.load();
-  famOpen = true; next = 0; $('#again').hidden = true; $('#btnPause').hidden = true; $('#btnFam').hidden = true;
-  const w = $('#wrap'); w.hidden = false; w.classList.remove('open'); w.disabled = false; $('#wrap .cta').textContent = 'TAP TO UNWRAP 🔊';
-}
-async function tryFamily(p) {
-  if (famBusy) return; famBusy = true; $('#famGo').disabled = true; $('#famM').textContent = 'Santa is checking the list…';
-  try { await unlockFamily(p); if ($('#fam').open) $('#fam').close(); toast('You made the list! Tap the gift.', 3000); return true; }
-  catch (e) { $('#famM').textContent = e.name === 'OperationError' ? 'Not on the list. Check the password and try again.' : 'The video did not download. Check your internet and try again.'; return false; }
-  finally { famBusy = false; $('#famGo').disabled = false; }
-}
-$('#btnFam').onclick = () => { $('#famM').textContent = ''; $('#fam').showModal(); };
-$('#famX').onclick = () => $('#fam').close();
-$('#famF').onsubmit = e => { e.preventDefault(); tryFamily($('#famP').value); };
-async function fromLink() {
-  let p = ''; try { p = decodeURIComponent(location.hash.slice(1)); } catch { } if (!p || famOpen) return;
-  $('#wrap').disabled = true; $('#wrap .cta').textContent = 'WRAPPING YOUR GIFT…';
-  if (!await tryFamily(p)) { $('#wrap').disabled = false; $('#wrap .cta').textContent = 'TAP TO UNWRAP 🔊'; $('#famP').value = p; if (!$('#fam').open) $('#fam').showModal(); }
-}
-addEventListener('hashchange', fromLink); fromLink();
